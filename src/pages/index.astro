@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+// import Destaques from '../components/sections/Destaques.astro';
+import Estoque from '../components/sections/Estoque.astro';
+import ComoFunciona from '../components/sections/ComoFunciona.astro';
+import AvalieSeuCarro from '../components/sections/AvalieSeuCarro.astro';
+import Financiamento from '../components/sections/Financiamento.astro';
+import Sobre from '../components/sections/Sobre.astro';
+import Depoimentos from '../components/sections/Depoimentos.astro';
+import FAQ from '../components/sections/FAQ.astro';
+import Localizacao from '../components/sections/Localizacao.astro';
+
+import { prepararVeiculos, veiculosAtivos } from '../lib/veiculos-view';
+import { schemaAutoDealer, schemaEstoque, schemaFaq } from '../lib/schema';
+import { faq } from '../data/faq';
+
+const ativos = veiculosAtivos();
+const carros = await prepararVeiculos(ativos);
+// Seção "Destaques da semana" desativada a pedido da loja.
+// Para reativar: descomente as linhas abaixo e a linha <Destaques ... /> mais embaixo.
+// const destaques = carros
+//   .filter((_, i) => ativos[i].destaque)
+//   .sort((a, b) => b.anoModelo - a.anoModelo)
+//   .slice(0, 8);
+
+const site = Astro.site ?? new URL(Astro.url.origin);
+const jsonLd = [
+  schemaAutoDealer(site, new URL('/icon-512.png', site).href, new URL('/og-image.jpg', site).href),
+  schemaEstoque(site, carros),
+  schemaFaq(faq),
+];
+---
+
+<BaseLayout
+  title="Lu Veículos | Carros e Motos Seminovos e Usados em Orlândia-SP"
+  description="Carros e motos seminovos e usados em Orlândia-SP. Compra, venda e troca de veículos revisados com garantia e financiamento facilitado. Fale com a Lu Veículos no WhatsApp."
+  jsonLd={jsonLd}
+>
+  <Hero totalCarros={carros.length} />
+  {/* <Destaques carros={destaques} /> */}
+  <Estoque carros={carros} />
+  <ComoFunciona />
+  <AvalieSeuCarro carros={carros} />
+  <Financiamento />
+  <Sobre />
+  <Depoimentos />
+  <FAQ />
+  <Localizacao />
+</BaseLayout>

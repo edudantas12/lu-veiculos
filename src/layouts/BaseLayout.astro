@@ -1,0 +1,73 @@
+---
+import '@fontsource/barlow-condensed/latin-700-italic.css';
+import '@fontsource/barlow-condensed/latin-800-italic.css';
+import '@fontsource-variable/inter/wght.css';
+import '../styles/global.css';
+// Pré-carrega as fontes usadas acima da dobra (evita "pulo" de layout quando a fonte chega)
+import fonteTitulo from '@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2?url';
+import fonteTexto from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+
+import SEO from '../components/layout/SEO.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import FloatingWhatsApp from '../components/layout/FloatingWhatsApp.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  jsonLd?: object[];
+}
+
+const { title, description, jsonLd } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="preload" href={fonteTitulo} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fonteTexto} as="font" type="font/woff2" crossorigin />
+    <!-- Marca que o JS está ativo: só então as animações de entrada escondem os elementos -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <SEO title={title} description={description} jsonLd={jsonLd} />
+  </head>
+  <body>
+    <a
+      href="#conteudo"
+      class="sr-only z-[60] rounded-md bg-gold-400 px-4 py-3 font-semibold text-carbon-950 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+    >
+      Pular para o conteúdo
+    </a>
+
+    <Header />
+
+    <main id="conteudo" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+
+    <Footer />
+    <FloatingWhatsApp />
+
+    <script>
+      // Animações sutis de entrada ao rolar a página
+      const alvos = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entradas) => {
+            for (const e of entradas) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-visible');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        alvos.forEach((el) => io.observe(el));
+      } else {
+        alvos.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
+  </body>
+</html>

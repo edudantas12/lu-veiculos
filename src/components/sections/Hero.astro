@@ -1,0 +1,107 @@
+---
+import Icon from '../ui/Icon.astro';
+import WhatsAppButton from '../ui/WhatsAppButton.astro';
+import { CARRO_PATH, CARRO_VIEWBOX, ESTRELAS_PATH, JANELA_PATH } from '../../lib/marca';
+import { diferenciais } from '../../data/diferenciais';
+import { empresa } from '../../data/empresa';
+import { mensagens } from '../../lib/whatsapp';
+
+interface Props {
+  totalCarros: number;
+}
+const { totalCarros } = Astro.props;
+
+const intencoes = [
+  { href: '#estoque', titulo: 'Quero comprar', texto: `Ver ${totalCarros} veículos no estoque`, icone: 'car' as const },
+  { href: '#avaliar-vender', titulo: 'Quero vender', texto: 'Receba uma proposta pelo seu veículo', icone: 'tag' as const },
+  { href: '#avaliar-trocar', titulo: 'Quero trocar', texto: 'Seu veículo entra no negócio', icone: 'swap' as const },
+];
+---
+
+<section class="bg-carbon relative overflow-hidden pt-16 text-white" aria-labelledby="hero-titulo">
+  <!-- brilho dourado sutil -->
+  <div
+    class="glow-gold pointer-events-none absolute -right-48 top-0 size-[640px]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
+    <div>
+      <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-carbon-300">
+        <span class="tracking-[0.2em] text-gold-400" aria-hidden="true">★★★★★</span>
+        Seminovos e usados em Orlândia-SP
+      </p>
+
+      <h1 id="hero-titulo" class="heading-display text-[3.25rem] sm:text-7xl lg:text-[5.25rem]">
+        Seu próximo veículo está na <span class="whitespace-nowrap text-gold-400">Lu Veículos.</span>
+      </h1>
+
+      <p class="mt-5 max-w-xl text-lg text-carbon-300 sm:text-xl">
+        Compra, venda e troca de seminovos <strong class="font-semibold text-white">revisados</strong>,{' '}
+        com <strong class="font-semibold text-white">garantia</strong>{' '}
+        e <strong class="font-semibold text-white">financiamento facilitado</strong>.
+      </p>
+
+      <ul class="mt-8 grid gap-3 sm:grid-cols-3">
+        {
+          intencoes.map((i) => (
+            <li>
+              <a
+                href={i.href}
+                class="group flex h-full min-h-16 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:border-gold-400 hover:bg-white/10 sm:flex-col sm:items-start"
+              >
+                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-400 text-carbon-950">
+                  <Icon name={i.icone} class="size-5" />
+                </span>
+                <span class="flex-1">
+                  <span class="block font-display text-xl font-bold uppercase italic leading-none">{i.titulo}</span>
+                  <span class="mt-1 block text-sm text-carbon-300">{i.texto}</span>
+                </span>
+                <Icon name="arrow-right" class="size-5 text-gold-400 transition group-hover:translate-x-1 sm:hidden" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <WhatsAppButton size="lg" mensagem={mensagens.geral} origem="hero" class="shrink-0 whitespace-nowrap">Falar no WhatsApp agora</WhatsAppButton>
+        <p class="text-sm text-carbon-300">
+          {empresa.horarios.map((h) => `${h.rotulo}, ${h.abre} às ${h.fecha}`).join(' • ')}
+        </p>
+      </div>
+    </div>
+
+    <!-- Diferencial visual: a silhueta do logo sendo "desenhada" -->
+    <div class="relative mx-auto w-full max-w-xl" aria-hidden="true">
+      <svg viewBox={CARRO_VIEWBOX} class="w-full">
+        <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path d={CARRO_PATH} pathLength="1" stroke="white" stroke-width="2.4" class="draw-line" />
+          <path d={JANELA_PATH} pathLength="1" stroke="white" stroke-opacity="0.5" stroke-width="1.4" class="draw-line" />
+        </g>
+        <path d={ESTRELAS_PATH} class="fade-in-late fill-gold-400" />
+      </svg>
+      <div class="mx-auto mt-2 h-4 w-4/5 bg-[radial-gradient(closest-side,rgb(0_0_0/0.7),transparent)]"></div>
+    </div>
+  </div>
+
+  <!-- Faixa de diferenciais -->
+  <div class="relative border-t border-white/10 bg-black/30">
+    <ul class="container-page grid grid-cols-2 gap-x-4 gap-y-5 py-6 lg:grid-cols-4">
+      {
+        diferenciais.map((d) => (
+          <li class="flex items-start gap-3">
+            <span class="grid size-10 shrink-0 place-items-center rounded-full border border-gold-400/40 text-gold-400">
+              <Icon name={d.icone} class="size-5" />
+            </span>
+            <span>
+              <span class="block text-sm font-semibold text-white sm:text-base">{d.titulo}</span>
+              <span class="hidden text-sm text-carbon-300 sm:block">{d.texto}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

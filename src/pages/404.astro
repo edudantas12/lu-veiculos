@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WhatsAppButton from '../components/ui/WhatsAppButton.astro';
+import { mensagens } from '../lib/whatsapp';
+---
+
+<BaseLayout title="Página não encontrada | Lu Veículos" description="Esta página não existe. Veja o estoque da Lu Veículos em Orlândia-SP.">
+  <section class="bg-carbon flex min-h-[80vh] items-center pt-16 text-white">
+    <div class="container-page py-20 text-center">
+      <p class="tracking-[0.3em] text-gold-400" aria-hidden="true">★★★★★</p>
+      <h1 class="heading-display mt-4 text-5xl sm:text-6xl">Ops, essa página saiu da pista</h1>
+      <p class="mx-auto mt-4 max-w-md text-lg text-carbon-300">O link pode estar errado ou o conteúdo foi removido.</p>
+      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="/#estoque" class="inline-flex min-h-12 items-center rounded-full bg-gold-400 px-6 font-semibold text-carbon-950 hover:bg-gold-300">
+          Ver estoque
+        </a>
+        <WhatsAppButton mensagem={mensagens.geral} origem="404" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

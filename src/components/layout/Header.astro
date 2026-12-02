@@ -1,0 +1,113 @@
+---
+import Logo from '../ui/Logo.astro';
+import Icon from '../ui/Icon.astro';
+import WhatsAppButton from '../ui/WhatsAppButton.astro';
+import { mensagens, buildWhatsAppUrl } from '../../lib/whatsapp';
+
+const links = [
+  { href: '#estoque', label: 'Estoque' },
+  { href: '#como-funciona', label: 'Como funciona' },
+  { href: '#avaliar', label: 'Avaliar meu veículo' },
+  { href: '#financiamento', label: 'Financiamento' },
+  { href: '#contato', label: 'Contato' },
+];
+---
+
+<header
+  id="topo"
+  class="fixed inset-x-0 top-0 z-40 border-b border-white/5 bg-carbon-950/95"
+>
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href="#conteudo" class="shrink-0" aria-label="Lu Veículos — voltar ao início">
+      <Logo class="w-[104px]" textClass="text-[17px]" />
+    </a>
+
+    <nav aria-label="Principal" class="hidden lg:block">
+      <ul class="flex items-center gap-7 text-sm font-medium text-carbon-300">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} class="transition hover:text-white">
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <div class="hidden md:block">
+        <WhatsAppButton size="sm" mensagem={mensagens.geral} origem="header" class="whitespace-nowrap">
+          (16) 99405-6975
+        </WhatsAppButton>
+      </div>
+      <a
+        href={buildWhatsAppUrl(mensagens.geral)}
+        target="_blank"
+        rel="noopener"
+        data-lead="header"
+        class="grid size-11 place-items-center rounded-full bg-whatsapp text-whatsapp-ink md:hidden"
+      >
+        <Icon name="whatsapp" class="size-6" label="Falar no WhatsApp" />
+      </a>
+      <button
+        type="button"
+        class="grid size-11 place-items-center rounded-full text-white hover:bg-white/10 lg:hidden"
+        aria-expanded="false"
+        aria-controls="menu-mobile"
+        data-menu-toggle
+      >
+        <span class="sr-only" data-menu-label>Abrir menu</span>
+        <Icon name="menu" class="size-6" />
+      </button>
+    </div>
+  </div>
+
+  <nav
+    id="menu-mobile"
+    aria-label="Menu"
+    class="hidden border-t border-white/10 bg-carbon-950 lg:hidden"
+    data-menu
+  >
+    <ul class="container-page flex flex-col py-2">
+      {
+        links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class="flex min-h-12 items-center justify-between border-b border-white/5 text-lg font-medium text-white"
+            >
+              {l.label}
+              <Icon name="arrow-right" class="size-5 text-gold-400" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const rotulo = document.querySelector<HTMLElement>('[data-menu-label]');
+
+  function definir(aberto: boolean) {
+    if (!botao || !menu) return;
+    botao.setAttribute('aria-expanded', String(aberto));
+    menu.classList.toggle('hidden', !aberto);
+    if (rotulo) rotulo.textContent = aberto ? 'Fechar menu' : 'Abrir menu';
+  }
+
+  botao?.addEventListener('click', () => definir(botao.getAttribute('aria-expanded') !== 'true'));
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) definir(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && botao?.getAttribute('aria-expanded') === 'true') {
+      definir(false);
+      botao.focus();
+    }
+  });
+</script>

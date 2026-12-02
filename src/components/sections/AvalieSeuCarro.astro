@@ -1,0 +1,49 @@
+---
+import SectionTitle from '../ui/SectionTitle.astro';
+import Icon from '../ui/Icon.astro';
+import EvaluationForm from '../forms/EvaluationForm';
+import type { VeiculoCard } from '../../types/veiculo';
+
+interface Props {
+  carros: VeiculoCard[];
+}
+const { carros } = Astro.props;
+
+const opcoesTroca = carros.map((c) => `${c.titulo} ${c.anos}`);
+const anoAtual = new Date().getFullYear();
+
+const beneficios = [
+  'Sem compromisso: você recebe a proposta e decide.',
+  'Aceitamos seu veículo como parte do pagamento.',
+  'Envie fotos e tire dúvidas direto na conversa.',
+];
+---
+
+<section id="avaliar" class="py-16 sm:py-20" aria-labelledby="avaliar-titulo">
+  <div class="container-page grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+    <div class="lg:sticky lg:top-24">
+      <SectionTitle id="avaliar-titulo" eyebrow="Venda ou troca" title="Avalie seu veículo">
+        Preencha em 1 minuto. A mensagem já chega pronta no nosso WhatsApp e a gente responde com a proposta.
+      </SectionTitle>
+      <ul class="space-y-3" data-reveal>
+        {
+          beneficios.map((b) => (
+            <li class="flex gap-3 text-carbon-700">
+              <span class="grid size-6 shrink-0 place-items-center rounded-full bg-gold-400 text-carbon-950">
+                <Icon name="check" class="size-4" />
+              </span>
+              {b}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div>
+      <!-- Âncoras dos botões "Quero vender" / "Quero trocar": levam direto ao formulário e pré-selecionam a opção -->
+      <span id="avaliar-vender" aria-hidden="true"></span>
+      <span id="avaliar-trocar" aria-hidden="true"></span>
+      <EvaluationForm client:visible={{ rootMargin: '300px' }} carrosEstoque={opcoesTroca} anoAtual={anoAtual} />
+    </div>
+  </div>
+</section>

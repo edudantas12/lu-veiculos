@@ -1,0 +1,106 @@
+---
+import SectionTitle from '../ui/SectionTitle.astro';
+import Icon from '../ui/Icon.astro';
+import WhatsAppButton from '../ui/WhatsAppButton.astro';
+import { empresa, enderecoCompleto } from '../../data/empresa';
+import { mensagens } from '../../lib/whatsapp';
+import { Picture } from 'astro:assets';
+import mapaLoja from '../../assets/garagem/mapa-loja.png';
+
+const destino = empresa.geo ? `${empresa.geo.lat},${empresa.geo.lng}` : `${empresa.nome}, ${enderecoCompleto}`;
+const consulta = encodeURIComponent(destino);
+const comoChegarGoogle = `https://www.google.com/maps/dir/?api=1&destination=${consulta}`;
+const comoChegarWaze = empresa.geo
+  ? `https://waze.com/ul?ll=${empresa.geo.lat},${empresa.geo.lng}&navigate=yes`
+  : `https://waze.com/ul?q=${encodeURIComponent(enderecoCompleto)}&navigate=yes`;
+---
+
+<section id="contato" class="py-16 sm:py-20" aria-labelledby="local-titulo">
+  <div class="container-page">
+    <SectionTitle id="local-titulo" eyebrow="Visite a loja" title="Onde estamos" />
+
+    <div class="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+      <div class="flex flex-col gap-5 rounded-3xl bg-carbon-950 p-6 text-white sm:p-8" data-reveal>
+        <div class="flex gap-3">
+          <Icon name="pin" class="mt-1 size-6 shrink-0 text-gold-400" />
+          <div>
+            <h3 class="font-semibold">Endereço</h3>
+            <address class="not-italic text-carbon-300">
+              {empresa.endereco.logradouro}<br />
+              {empresa.endereco.bairro}<br />
+              {empresa.endereco.cidade} - {empresa.endereco.uf}
+              {empresa.endereco.cep && <><br />CEP {empresa.endereco.cep}</>}
+            </address>
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <Icon name="clock" class="mt-1 size-6 shrink-0 text-gold-400" />
+          <div>
+            <h3 class="font-semibold">Horário de funcionamento</h3>
+            <ul class="text-carbon-300">
+              {empresa.horarios.map((h) => <li>{h.rotulo}: {h.abre} às {h.fecha}</li>)}
+            </ul>
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <Icon name="phone" class="mt-1 size-6 shrink-0 text-gold-400" />
+          <div>
+            <h3 class="font-semibold">Telefone e WhatsApp</h3>
+            <a href={`tel:+${empresa.whatsapp}`} class="inline-flex min-h-11 items-center text-carbon-300 underline-offset-4 hover:text-white hover:underline">
+              {empresa.telefoneExibicao}
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-auto grid gap-3 sm:grid-cols-2">
+          <a
+            href={comoChegarGoogle}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 px-4 font-semibold transition hover:border-gold-400 hover:text-gold-400"
+          >
+            <Icon name="navigation" class="size-4" /> Google Maps
+          </a>
+          <a
+            href={comoChegarWaze}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 px-4 font-semibold transition hover:border-gold-400 hover:text-gold-400"
+          >
+            <Icon name="navigation" class="size-4" /> Waze
+          </a>
+          <WhatsAppButton mensagem={mensagens.geral} origem="localizacao" class="sm:col-span-2">
+            Agendar visita
+          </WhatsAppButton>
+        </div>
+      </div>
+
+      {/* Imagem fixa do mapa (OpenStreetMap) em vez de iframe do Google: o navegador interno do Instagram
+          bloqueava o embed do Google. Tocar abre a rota no Google Maps. Coordenadas da ficha da loja no Google:
+          -20.7239409, -47.8953123. Para refazer a imagem: ferramentas/gerar-mapa-estatico.cjs */}
+      <a
+        href={comoChegarGoogle}
+        target="_blank"
+        rel="noopener"
+        class="group relative block overflow-hidden rounded-3xl bg-carbon-800 ring-1 ring-black/5"
+        aria-label={`Abrir a localização da ${empresa.nome} no Google Maps`}
+      >
+        <Picture
+          src={mapaLoja}
+          formats={['avif', 'webp']}
+          widths={[480, 800, 1200]}
+          sizes="(min-width: 1024px) 680px, 100vw"
+          alt={`Mapa: ${empresa.nome} na ${empresa.endereco.logradouro}, ${empresa.endereco.bairro}, ${empresa.endereco.cidade}`}
+          class="block h-80 w-full object-cover sm:h-full sm:min-h-[420px]"
+          loading="lazy"
+        />
+        <span class="absolute left-3 top-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-carbon-950 shadow-md transition group-hover:bg-gold-400">
+          <Icon name="navigation" class="size-4" /> Abrir no Google Maps
+        </span>
+        <span class="absolute bottom-0 right-0 rounded-tl-lg bg-white/85 px-2 py-0.5 text-[11px] text-carbon-700">© colaboradores do OpenStreetMap</span>
+      </a>
+    </div>
+  </div>
+</section>

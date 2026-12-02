@@ -1,0 +1,18 @@
+---
+import Icon from '../ui/Icon.astro';
+import { buildWhatsAppUrl, mensagens } from '../../lib/whatsapp';
+---
+
+<a
+  href={buildWhatsAppUrl(mensagens.geral)}
+  target="_blank"
+  rel="noopener"
+  data-lead="flutuante"
+  class="group fixed right-4 z-50 grid size-14 place-items-center rounded-full bg-whatsapp text-whatsapp-ink shadow-xl shadow-black/30 transition hover:scale-105 hover:bg-whatsapp-hover sm:right-6 sm:size-16"
+  style="bottom: calc(1rem + env(safe-area-inset-bottom));"
+>
+  <span
+    class="absolute inset-0 rounded-full bg-whatsapp motion-safe:animate-[ping_2.5s_ease-out_3]"
+    aria-hidden="true"></span>
+  <Icon name="whatsapp" class="relative size-8 sm:size-9" label="Conversar no WhatsApp com a Lu Veículos" />
+</a>

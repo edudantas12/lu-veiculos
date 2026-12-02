@@ -1,0 +1,50 @@
+---
+import WhatsAppButton from '../ui/WhatsAppButton.astro';
+import Icon from '../ui/Icon.astro';
+import { mensagens } from '../../lib/whatsapp';
+
+// TODO(cliente): se quiser, cite aqui os bancos/financeiras parceiras e condições (entrada, prazo).
+const pontos = [
+  'Simulação pelo WhatsApp, sem sair de casa',
+  'Seu veículo usado pode servir de entrada',
+  'Você diz a parcela que cabe no bolso, a gente simula',
+];
+---
+
+<section id="financiamento" class="bg-carbon relative overflow-hidden py-16 text-white sm:py-20" aria-labelledby="fin-titulo">
+  <div class="glow-gold pointer-events-none absolute -left-40 -bottom-20 size-[520px]" aria-hidden="true"></div>
+
+  <div class="container-page relative grid items-center gap-10 lg:grid-cols-2">
+    <div data-reveal>
+      <p class="mb-2 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-gold-400">
+        <span aria-hidden="true">★</span> Financiamento facilitado
+      </p>
+      <h2 id="fin-titulo" class="heading-display text-4xl sm:text-5xl">
+        Saia de veículo novo <span class="text-gold-400">cabendo no seu bolso</span>
+      </h2>
+      <p class="mt-4 max-w-xl text-lg text-carbon-300">
+        Trabalhamos com financiamento facilitado. Diga qual veículo te interessa e quanto pretende dar de entrada:
+        a gente faz a simulação e te explica tudo, sem complicação.
+      </p>
+    </div>
+
+    <div class="rounded-3xl border border-white/10 bg-white/5 p-6 sm:p-8" data-reveal style="--reveal-delay: 0.1s">
+      <ul class="space-y-4">
+        {
+          pontos.map((p) => (
+            <li class="flex items-center gap-3 text-lg">
+              <span class="grid size-9 shrink-0 place-items-center rounded-full bg-gold-400 text-carbon-950">
+                <Icon name="check" class="size-5" />
+              </span>
+              {p}
+            </li>
+          ))
+        }
+      </ul>
+      <WhatsAppButton size="lg" mensagem={mensagens.financiamento} origem="financiamento" class="mt-8 w-full">
+        Simular financiamento
+      </WhatsAppButton>
+      <p class="mt-3 text-center text-xs text-carbon-300">Sujeito à análise de crédito.</p>
+    </div>
+  </div>
+</section>

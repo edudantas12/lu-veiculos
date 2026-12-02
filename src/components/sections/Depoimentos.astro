@@ -1,0 +1,32 @@
+---
+import SectionTitle from '../ui/SectionTitle.astro';
+import { depoimentos } from '../../data/depoimentos';
+---
+
+{
+  depoimentos.length > 0 && (
+    <section id="depoimentos" class="bg-carbon-900 py-16 text-white sm:py-20" aria-labelledby="depo-titulo">
+      <div class="container-page">
+        <SectionTitle id="depo-titulo" eyebrow="Clientes" title="Quem comprou, recomenda" tone="dark" />
+        <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {depoimentos.map((d, i) => (
+            <li data-reveal style={`--reveal-delay: ${(i % 3) * 0.1}s`}>
+              <figure class="flex h-full flex-col rounded-3xl border border-white/10 bg-carbon-800 p-6">
+                <p class="tracking-[0.2em] text-gold-400" aria-hidden="true">★★★★★</p>
+                <blockquote class="mt-3 flex-1 text-carbon-300">
+                  <p>“{d.texto}”</p>
+                </blockquote>
+                <figcaption class="mt-5">
+                  <span class="block font-semibold text-white">{d.nome}</span>
+                  <span class="text-sm text-carbon-300">
+                    {[d.cidade, d.carro].filter(Boolean).join(' • ')}
+                  </span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

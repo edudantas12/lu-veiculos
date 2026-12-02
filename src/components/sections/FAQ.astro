@@ -1,0 +1,34 @@
+---
+import SectionTitle from '../ui/SectionTitle.astro';
+import Icon from '../ui/Icon.astro';
+import WhatsAppButton from '../ui/WhatsAppButton.astro';
+import { faq } from '../../data/faq';
+import { mensagens } from '../../lib/whatsapp';
+---
+
+<section id="faq" class="bg-[#efefec] py-16 sm:py-20" aria-labelledby="faq-titulo">
+  <div class="container-page grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+    <div>
+      <SectionTitle id="faq-titulo" eyebrow="Dúvidas" title="Perguntas frequentes">
+        Não encontrou sua resposta? Pergunte direto pra gente.
+      </SectionTitle>
+      <WhatsAppButton mensagem={mensagens.geral} origem="faq">Tirar dúvida no WhatsApp</WhatsAppButton>
+    </div>
+
+    <div class="divide-y divide-carbon-300/60 rounded-3xl bg-white px-5 shadow-sm ring-1 ring-black/5 sm:px-7">
+      {
+        faq.map((item) => (
+          <details class="group py-1">
+            <summary class="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-3 text-left text-base font-semibold text-carbon-950 sm:text-lg">
+              {item.pergunta}
+              <span class="faq-icon grid size-8 shrink-0 place-items-center rounded-full bg-paper text-carbon-900 transition">
+                <Icon name="plus" class="size-4" />
+              </span>
+            </summary>
+            <p class="pb-5 pr-10 text-carbon-700">{item.resposta}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

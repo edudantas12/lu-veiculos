@@ -1,0 +1,81 @@
+---
+import Logo from '../ui/Logo.astro';
+import Icon from '../ui/Icon.astro';
+import { empresa, enderecoCompleto } from '../../data/empresa';
+import { buildWhatsAppUrl, mensagens } from '../../lib/whatsapp';
+
+const ano = new Date().getFullYear();
+---
+
+<footer class="bg-carbon pb-24 pt-14 text-carbon-300 sm:pb-14">
+  <div class="container-page grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="sm:col-span-2 lg:col-span-1">
+      <Logo class="w-36" textClass="text-2xl" />
+      <p class="mt-4 max-w-xs text-sm">
+        Compra, venda e troca de veículos seminovos e usados em {empresa.endereco.cidade}-{empresa.endereco.uf}.
+      </p>
+    </div>
+
+    <div>
+      <h2 class="mb-3 font-display text-lg font-bold uppercase italic text-white">Contato</h2>
+      <ul class="space-y-2 text-sm">
+        <li>
+          <a href={buildWhatsAppUrl(mensagens.geral)} target="_blank" rel="noopener" data-lead="rodape" class="inline-flex min-h-11 items-center gap-2 hover:text-white">
+            <Icon name="whatsapp" class="size-5 text-whatsapp" />
+            WhatsApp {empresa.telefoneExibicao}
+          </a>
+        </li>
+        <li>
+          <a href={`tel:+${empresa.whatsapp}`} class="inline-flex min-h-11 items-center gap-2 hover:text-white">
+            <Icon name="phone" class="size-5 text-gold-400" />
+            Ligar {empresa.telefoneExibicao}
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="mb-3 font-display text-lg font-bold uppercase italic text-white">Endereço e horário</h2>
+      <address class="space-y-3 text-sm not-italic">
+        <p class="flex gap-2"><Icon name="pin" class="mt-0.5 size-5 shrink-0 text-gold-400" />{enderecoCompleto}</p>
+        {
+          empresa.horarios.map((h) => (
+            <p class="flex gap-2">
+              <Icon name="clock" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+              {h.rotulo}: {h.abre} às {h.fecha}
+            </p>
+          ))
+        }
+      </address>
+    </div>
+
+    <div>
+      <h2 class="mb-3 font-display text-lg font-bold uppercase italic text-white">Redes sociais</h2>
+      <ul class="space-y-1 text-sm">
+        {
+          empresa.redes.instagram.map((perfil) => (
+            <li>
+              <a href={perfil.url} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 hover:text-white">
+                <Icon name="instagram" class="size-5 text-gold-400" />
+                <span><span class="sr-only">Instagram </span>{perfil.usuario}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={empresa.redes.facebook} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 hover:text-white">
+            <Icon name="facebook" class="size-5 text-gold-400" />
+            Facebook
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container-page mt-12 border-t border-white/10 pt-6 text-xs text-carbon-300">
+    <p>
+      © {ano} {empresa.razaoSocial || empresa.nome}{empresa.cnpj && ` — CNPJ ${empresa.cnpj}`}. Todos os direitos reservados.
+    </p>
+    <p class="mt-1">Fotos e preços sujeitos a alteração sem aviso prévio. Consulte disponibilidade.</p>
+  </div>
+</footer>

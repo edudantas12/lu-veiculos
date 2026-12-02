@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Tokens de design — Lu Veículos
+   Fundo carbono + dourado das 5 estrelas + verde exclusivo do WhatsApp
+   ------------------------------------------------------------------ */
+@theme {
+  --color-carbon-950: #0b0b0c;
+  --color-carbon-900: #141416;
+  --color-carbon-800: #1f1f23;
+  --color-carbon-700: #2c2c32;
+  --color-carbon-600: #45454d;
+  --color-carbon-300: #b4b4bc;
+
+  --color-paper: #f7f7f5;
+
+  --color-gold-300: #ffd35c;
+  --color-gold-400: #f5b700;
+  --color-gold-600: #7d5a00; /* dourado escuro para texto sobre fundo claro (contraste AA) */
+
+  --color-whatsapp: #25d366;
+  --color-whatsapp-hover: #1ebe5a;
+  --color-whatsapp-ink: #062b14; /* texto sobre o verde */
+
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    @apply bg-paper font-sans text-carbon-900 antialiased;
+  }
+
+  /* Âncoras não ficam escondidas atrás do header fixo */
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-gold-400);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  /* Textura de fibra de carbono (eco da textura do logo): um ladrilho SVG de 12px, barato de pintar */
+  .bg-carbon {
+    background-color: var(--color-carbon-950);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect width='6' height='6' fill='%23151518'/%3E%3Crect x='6' y='6' width='6' height='6' fill='%23151518'/%3E%3C/svg%3E");
+    background-size: 12px 12px;
+  }
+
+  /* Brilho dourado suave, sem filtro de blur (mais leve no celular) */
+  .glow-gold {
+    background: radial-gradient(closest-side, rgb(245 183 0 / 0.16), transparent);
+  }
+
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+
+  .heading-display {
+    @apply font-display font-extrabold italic uppercase leading-[0.95] tracking-tight;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Animações sutis de entrada (ativadas só com JS e sem reduced-motion)
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.6s ease-out,
+      transform 0.6s ease-out;
+    transition-delay: var(--reveal-delay, 0s);
+  }
+
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Silhueta do carro "desenhada" no Hero */
+  .draw-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.3s forwards;
+  }
+
+  .fade-in-late {
+    opacity: 0;
+    animation: fade-in 0.6s ease-out 1.5s forwards;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Carrossel com scroll-snap nativo (sem JS) */
+.snap-row {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.snap-row::-webkit-scrollbar {
+  display: none;
+}
+.snap-row > * {
+  scroll-snap-align: start;
+}
+
+/* FAQ: marcador personalizado no <details> */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .faq-icon {
+  transform: rotate(45deg);
+}

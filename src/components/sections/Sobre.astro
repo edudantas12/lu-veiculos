@@ -1,0 +1,73 @@
+---
+import SectionTitle from '../ui/SectionTitle.astro';
+import Icon from '../ui/Icon.astro';
+import { empresa } from '../../data/empresa';
+
+/**
+ * TODO(cliente): para deixar esta seção mais forte, envie:
+ *  - fotos da fachada/pátio (src/assets/garagem/) — entram ao lado do texto;
+ *  - ano de fundação, nº aproximado de carros vendidos — entram em "numeros" abaixo.
+ * Só preencha com dados reais.
+ */
+const numeros: { valor: string; rotulo: string }[] = [
+  // { valor: '10+', rotulo: 'anos de mercado' },
+  // { valor: '1.500+', rotulo: 'carros vendidos' },
+];
+
+const valores = [
+  { icone: 'check' as const, titulo: 'Veículos revisados', texto: 'Cada veículo é revisado antes de ser oferecido.' },
+  { icone: 'shield' as const, titulo: 'Garantia', texto: 'Você compra com segurança e tem a quem recorrer.' },
+  { icone: 'pin' as const, titulo: 'Loja física em Orlândia', texto: 'Venha conhecer a loja e ver o veículo de perto.' },
+];
+---
+
+<section id="sobre" class="py-16 sm:py-20" aria-labelledby="sobre-titulo">
+  <div class="container-page grid gap-10 lg:grid-cols-2 lg:items-center">
+    <div>
+      <SectionTitle id="sobre-titulo" eyebrow="Sobre nós" title="A garagem de confiança de Orlândia" />
+      <div class="space-y-4 text-lg text-carbon-700" data-reveal>
+        <p>
+          A <strong class="text-carbon-950">{empresa.nome}</strong> é uma garagem de {empresa.endereco.cidade}
+          especializada em veículos seminovos e usados. Aqui você compra, vende e troca seu veículo com atendimento
+          próximo, conversa direta e sem burocracia.
+        </p>
+        <p>
+          Atendemos clientes de {empresa.areaAtendida.slice(0, -1).join(', ')} e {empresa.areaAtendida.at(-1)}.
+        </p>
+      </div>
+
+      {
+        numeros.length > 0 && (
+          <dl class="mt-8 grid grid-cols-2 gap-4" data-reveal>
+            {numeros.map((n) => (
+              <div class="rounded-2xl bg-white p-5 ring-1 ring-black/5">
+                <dt class="text-sm text-carbon-600">{n.rotulo}</dt>
+                <dd class="font-display text-4xl font-extrabold italic text-carbon-950">{n.valor}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+    </div>
+
+    <ul class="grid gap-4">
+      {
+        valores.map((v, i) => (
+          <li
+            class="flex gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5"
+            data-reveal
+            style={`--reveal-delay: ${i * 0.1}s`}
+          >
+            <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-carbon-950 text-gold-400">
+              <Icon name={v.icone} class="size-6" />
+            </span>
+            <span>
+              <span class="block font-display text-2xl font-bold uppercase italic text-carbon-950">{v.titulo}</span>
+              <span class="text-carbon-600">{v.texto}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

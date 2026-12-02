@@ -1,0 +1,50 @@
+---
+interface Props {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  /** Fundo da seção: define as cores do texto */
+  tone?: 'light' | 'dark';
+  align?: 'left' | 'center';
+}
+
+const { id, eyebrow, title, tone = 'light', align = 'left' } = Astro.props;
+---
+
+<div class:list={['mb-8 sm:mb-10', align === 'center' && 'text-center']} data-reveal>
+  {
+    eyebrow && (
+      <p
+        class:list={[
+          'mb-2 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em]',
+          tone === 'dark' ? 'text-gold-400' : 'text-gold-600',
+        ]}
+      >
+        <span aria-hidden="true">★</span>
+        {eyebrow}
+      </p>
+    )
+  }
+  <h2
+    id={id}
+    class:list={[
+      'heading-display text-4xl sm:text-5xl',
+      tone === 'dark' ? 'text-white' : 'text-carbon-950',
+    ]}
+  >
+    {title}
+  </h2>
+  {
+    Astro.slots.has('default') && (
+      <p
+        class:list={[
+          'mt-3 max-w-2xl text-base sm:text-lg',
+          tone === 'dark' ? 'text-carbon-300' : 'text-carbon-600',
+          align === 'center' && 'mx-auto',
+        ]}
+      >
+        <slot />
+      </p>
+    )
+  }
+</div>

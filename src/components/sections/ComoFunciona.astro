@@ -1,0 +1,83 @@
+---
+import SectionTitle from '../ui/SectionTitle.astro';
+import Icon from '../ui/Icon.astro';
+
+const fluxos = [
+  {
+    titulo: 'Comprar',
+    icone: 'car' as const,
+    passos: [
+      'Escolha seu veículo no estoque ou peça uma busca personalizada.',
+      'Chame no WhatsApp para tirar dúvidas e agendar sua visita.',
+      'Feche à vista, financiado ou dando seu veículo na troca.',
+    ],
+    cta: { href: '#estoque', texto: 'Ver estoque' },
+  },
+  {
+    titulo: 'Vender',
+    icone: 'tag' as const,
+    passos: [
+      'Preencha os dados do seu veículo no formulário abaixo.',
+      'A mensagem chega pronta no nosso WhatsApp; envie fotos por lá.',
+      'Receba nossa proposta e combine a vistoria e o pagamento.',
+    ],
+    cta: { href: '#avaliar-vender', texto: 'Avaliar meu veículo' },
+  },
+  {
+    titulo: 'Trocar',
+    icone: 'swap' as const,
+    passos: [
+      'Informe os dados do seu veículo e qual do estoque você quer.',
+      'Avaliamos seu veículo e montamos a proposta da troca.',
+      'Se precisar, a diferença pode ser financiada.',
+    ],
+    cta: { href: '#avaliar-trocar', texto: 'Simular troca' },
+  },
+];
+---
+
+<section id="como-funciona" class="bg-carbon-900 py-16 text-white sm:py-20" aria-labelledby="como-titulo">
+  <div class="container-page">
+    <SectionTitle id="como-titulo" eyebrow="Simples assim" title="Como funciona" tone="dark">
+      Comprar, vender ou trocar: em 3 passos, tudo resolvido pelo WhatsApp.
+    </SectionTitle>
+
+    <div class="grid gap-5 lg:grid-cols-3">
+      {
+        fluxos.map((f, i) => (
+          <article
+            class="flex flex-col rounded-3xl border border-white/10 bg-carbon-800 p-6 sm:p-7"
+            data-reveal
+            style={`--reveal-delay: ${i * 0.1}s`}
+          >
+            <header class="flex items-center gap-3">
+              <span class="grid size-12 place-items-center rounded-2xl bg-gold-400 text-carbon-950">
+                <Icon name={f.icone} class="size-6" />
+              </span>
+              <h3 class="heading-display text-3xl">{f.titulo}</h3>
+            </header>
+            <ol class="mt-6 space-y-4">
+              {f.passos.map((p, n) => (
+                <li class="flex gap-3">
+                  <span class="grid size-8 shrink-0 place-items-center rounded-full border border-gold-400/50 font-display text-lg font-bold italic text-gold-400">
+                    {n + 1}
+                  </span>
+                  <span class="pt-1 text-carbon-300">{p}</span>
+                </li>
+              ))}
+            </ol>
+            <div class="mt-auto pt-6">
+              <a
+                href={f.cta.href}
+                class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/20 px-5 font-semibold transition hover:border-gold-400 hover:text-gold-400"
+              >
+                {f.cta.texto}
+                <Icon name="arrow-right" class="size-4" />
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

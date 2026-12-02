@@ -1,0 +1,39 @@
+---
+import SectionTitle from '../ui/SectionTitle.astro';
+import VehicleCard from '../veiculos/VehicleCard';
+import type { VeiculoCard } from '../../types/veiculo';
+import { SIZES_CARD } from '../../lib/veiculos-view';
+
+interface Props {
+  carros: VeiculoCard[];
+}
+const { carros } = Astro.props;
+---
+
+{
+  carros.length > 0 && (
+    <section class="overflow-hidden py-16 sm:py-20" aria-labelledby="destaques-titulo">
+      <div class="container-page">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <SectionTitle id="destaques-titulo" eyebrow="Selecionados" title="Destaques da semana" />
+          <a href="#estoque" class="mb-8 inline-flex min-h-11 items-center gap-1 font-semibold text-gold-600 underline-offset-4 hover:underline sm:mb-10">
+            Ver estoque completo →
+          </a>
+        </div>
+      </div>
+
+      <!-- Mobile: carrossel com arrastar (scroll-snap). Desktop: grade. -->
+      <ul
+        class="snap-row container-page relative flex gap-4 overflow-x-auto pb-4 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible"
+        aria-label="Veículos em destaque — arraste para o lado para ver mais"
+        tabindex="0"
+      >
+        {carros.map((carro, i) => (
+          <li class="w-[82%] max-w-sm shrink-0 sm:w-[46%] lg:w-auto lg:max-w-none">
+            <VehicleCard carro={carro} sizes={SIZES_CARD} prioridade={i < 2} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

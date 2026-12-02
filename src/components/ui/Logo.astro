@@ -1,0 +1,22 @@
+---
+import { CARRO_PATH, CARRO_VIEWBOX, ESTRELAS_PATH, JANELA_PATH } from '../../lib/marca';
+
+interface Props {
+  class?: string;
+  /** Tamanho do texto "LU VEÍCULOS" */
+  textClass?: string;
+}
+
+const { class: className = '', textClass = 'text-2xl' } = Astro.props;
+---
+
+<span class:list={['inline-flex flex-col items-center leading-none text-white', className]}>
+  <svg viewBox={CARRO_VIEWBOX} class="h-auto w-full" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+      <path d={CARRO_PATH} stroke-width="5" />
+      <path d={JANELA_PATH} stroke-width="3" opacity="0.5" />
+    </g>
+    <path d={ESTRELAS_PATH} class="fill-gold-400" />
+  </svg>
+  <span class:list={['heading-display -mt-1 whitespace-nowrap', textClass]}>Lu Veículos</span>
+</span>
