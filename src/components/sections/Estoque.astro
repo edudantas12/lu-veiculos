@@ -13,9 +13,9 @@ const { carros } = Astro.props;
 <section id="estoque" class="bg-[#efefec] py-16 sm:py-20" aria-labelledby="estoque-titulo">
   <div class="container-page">
     <SectionTitle id="estoque-titulo" eyebrow="Estoque" title="Encontre seu veículo">
-      Filtre por marca, ano, câmbio ou tipo. Gostou de algum? Toque em “Tenho interesse” e fale direto com a gente.
+      Filtre por tipo, marca, ano ou câmbio. Gostou de algum? Toque em “Tenho interesse” e fale direto com a gente.
     </SectionTitle>
 
-    <InventoryFilter client:visible carros={carros} sizes={SIZES_CARD} />
+    <InventoryFilter client:load carros={carros} sizes={SIZES_CARD} />
   </div>
 </section>

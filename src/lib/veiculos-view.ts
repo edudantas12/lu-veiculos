@@ -49,6 +49,7 @@ async function prepararUm(v: Veiculo): Promise<VeiculoCard> {
     titulo,
     versao: v.versao,
     anos,
+    anoFabricacao: v.anoFabricacao,
     anoModelo: v.anoModelo,
     km: v.km ?? null,
     kmTexto,

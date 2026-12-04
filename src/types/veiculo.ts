@@ -50,6 +50,7 @@ export interface VeiculoCard {
   titulo: string;
   versao?: string;
   anos: string;
+  anoFabricacao: number;
   anoModelo: number;
   km: number | null;
   kmTexto: string;

@@ -18,7 +18,14 @@ interface Filtros {
 }
 
 const VAZIO: Filtros = { marca: '', ano: '', cambio: '', categoria: '' };
-const CHAVES_FILTRO = ['marca', 'ano', 'cambio', 'categoria'] as const;
+const CHAVES_FILTRO = ['categoria', 'marca', 'ano', 'cambio'] as const;
+const ROTULOS: Record<keyof Filtros, string> = { categoria: 'Tipo', marca: 'Marca', ano: 'Ano', cambio: 'Câmbio' };
+const CAMBIOS: Record<string, string> = { manual: 'Manual', automatico: 'Automático', semiautomatico: 'Semiautomático' };
+function textoFiltro(k: keyof Filtros, v: string) {
+  if (k === 'cambio') return CAMBIOS[v] ?? v;
+  if (k === 'categoria' && v === 'Moto') return 'Motos';
+  return v;
+}
 
 function unicos<T>(lista: (T | undefined)[]): T[] {
   return [...new Set(lista.filter((x): x is T => x !== undefined))];
@@ -56,7 +63,11 @@ export default function InventoryFilter({ carros, sizes, porPagina = 12 }: Props
   // Opções geradas a partir do próprio estoque
   const marcas = useMemo(() => unicos(carros.map((c) => c.marca)).sort((a, b) => a.localeCompare(b, 'pt-BR')), [carros]);
   const categorias = useMemo(() => unicos(carros.map((c) => c.categoria)).sort(), [carros]);
-  const anos = useMemo(() => unicos(carros.map((c) => c.anoModelo)).sort((a, b) => b - a), [carros]);
+  const temSemi = useMemo(() => carros.some((c) => c.cambio === 'Semiautomático'), [carros]);
+  const anos = useMemo(
+    () => unicos(carros.flatMap((c) => [c.anoFabricacao, c.anoModelo])).sort((a, b) => b - a),
+    [carros],
+  );
 
   // Lê filtros da URL (ex.: link compartilhado ?marca=Fiat&categoria=SUV)
   useEffect(() => {
@@ -84,14 +95,17 @@ export default function InventoryFilter({ carros, sizes, porPagina = 12 }: Props
   }
 
   const resultado = useMemo(() => {
-    const anoMin = filtros.ano ? Number(filtros.ano) : 0;
+    const ano = filtros.ano ? Number(filtros.ano) : 0;
+    const AUTOMATICOS = ['Automático', 'Automatizado', 'CVT'];
 
     const lista = carros.filter((c) => {
       if (filtros.marca && c.marca !== filtros.marca) return false;
       if (filtros.categoria && c.categoria !== filtros.categoria) return false;
-      if (anoMin && c.anoModelo < anoMin) return false;
+      // Ano exato: vale o ano de fabricação ou o ano do modelo (ex.: 2022/2023 aparece em 2022 e em 2023)
+      if (ano && c.anoFabricacao !== ano && c.anoModelo !== ano) return false;
       if (filtros.cambio === 'manual' && c.cambio !== 'Manual') return false;
-      if (filtros.cambio === 'automatico' && (!c.cambio || c.cambio === 'Manual')) return false;
+      if (filtros.cambio === 'automatico' && !(c.cambio && AUTOMATICOS.includes(c.cambio))) return false;
+      if (filtros.cambio === 'semiautomatico' && c.cambio !== 'Semiautomático') return false;
       return true;
     });
 
@@ -131,6 +145,14 @@ export default function InventoryFilter({ carros, sizes, porPagina = 12 }: Props
           id="painel-filtros"
           className={`${painelAberto ? 'grid' : 'hidden'} mt-4 grid-cols-2 gap-3 lg:mt-0 lg:grid lg:grid-cols-4`}
         >
+          <Select label="Tipo" value={filtros.categoria} onChange={(v) => atualizar({ categoria: v })}>
+            <option value="">Todos</option>
+            {categorias.map((c) => (
+              <option key={c} value={c}>
+                {c === 'Moto' ? 'Motos' : c}
+              </option>
+            ))}
+          </Select>
           <Select label="Marca" value={filtros.marca} onChange={(v) => atualizar({ marca: v })}>
             <option value="">Todas</option>
             {marcas.map((m) => (
@@ -139,8 +161,8 @@ export default function InventoryFilter({ carros, sizes, porPagina = 12 }: Props
               </option>
             ))}
           </Select>
-          <Select label="Ano a partir de" value={filtros.ano} onChange={(v) => atualizar({ ano: v })}>
-            <option value="">Qualquer ano</option>
+          <Select label="Ano" value={filtros.ano} onChange={(v) => atualizar({ ano: v })}>
+            <option value="">Todos</option>
             {anos.map((a) => (
               <option key={a} value={a}>
                 {a}
@@ -151,17 +173,29 @@ export default function InventoryFilter({ carros, sizes, porPagina = 12 }: Props
             <option value="">Todos</option>
             <option value="manual">Manual</option>
             <option value="automatico">Automático</option>
-          </Select>
-          <Select label="Tipo" value={filtros.categoria} onChange={(v) => atualizar({ categoria: v })}>
-            <option value="">Todos</option>
-            {categorias.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
+            {temSemi && <option value="semiautomatico">Semiautomático</option>}
           </Select>
         </div>
       </div>
+
+      {/* Filtros ativos: ficam visíveis mesmo com o painel fechado, para não esquecer um filtro ligado */}
+      {ativos > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Filtros ativos">
+          {CHAVES_FILTRO.filter((k) => filtros[k]).map((k) => (
+            <li key={k}>
+              <button
+                type="button"
+                onClick={() => atualizar({ [k]: '' })}
+                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-carbon-950 px-4 text-sm font-semibold text-white"
+                aria-label={`Remover filtro ${ROTULOS[k]}: ${textoFiltro(k, filtros[k])}`}
+              >
+                {ROTULOS[k]}: {textoFiltro(k, filtros[k])}
+                <span aria-hidden="true" className="text-gold-400">✕</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {/* Contador */}
       <div className="mt-5 flex min-h-11 items-center justify-between gap-3">
