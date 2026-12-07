@@ -22,6 +22,8 @@ export interface Horario {
 }
 
 export const empresa = {
+  /** false = o site mostra "Consulte" mesmo que o preço esteja cadastrado no painel (pedido da loja). */
+  mostrarPrecos: false,
   nome: 'Lu Veículos',
   descricaoCurta: 'Compra, venda e troca de veículos seminovos e usados em Orlândia-SP.',
 

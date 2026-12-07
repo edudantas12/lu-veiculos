@@ -3,6 +3,12 @@ export type Combustivel = 'Flex' | 'Gasolina' | 'Etanol' | 'Diesel' | 'Híbrido'
 export type Categoria = 'Hatch' | 'Sedã' | 'SUV' | 'Picape' | 'Perua' | 'Utilitário' | 'Moto';
 export type Status = 'disponivel' | 'reservado' | 'vendido';
 
+export interface FotoRemota {
+  url: string;
+  largura: number;
+  altura: number;
+}
+
 export interface Veiculo {
   /** Identificador único, sem espaços. Ex.: "onix-lt-2020". Aparece na mensagem do WhatsApp como referência. */
   id: string;
@@ -27,6 +33,12 @@ export interface Veiculo {
   precoPromocional?: number;
   /** Nomes dos arquivos em src/assets/veiculos/. A primeira foto é a capa. */
   fotos: string[];
+  /** Fotos vindas do banco (Supabase Storage), já na ordem; a primeira é a capa. Tem prioridade sobre "fotos". */
+  fotosRemotas?: FotoRemota[];
+  /** Id do veículo no banco (uuid). Só existe quando o estoque vem do Supabase. */
+  dbId?: string;
+  /** Texto livre exibido na página do veículo. */
+  descricao?: string;
   /** Texto alternativo da foto (acessibilidade). Se vazio, é gerado automaticamente. */
   descricaoFoto?: string;
   /** true = aparece na seção "Destaques". */
@@ -43,6 +55,10 @@ export interface Veiculo {
 /** Dados já prontos para exibição (fotos otimizadas, textos formatados, link do WhatsApp). */
 export interface VeiculoCard {
   id: string;
+  /** Id no banco (uuid), usado para ligar o lead ao veículo */
+  dbId?: string;
+  /** Endereço da página do veículo, ex.: "/veiculos/corolla-xei-2025/" */
+  url: string;
   marca: string;
   /** "Chevrolet Onix" */
   nome: string;

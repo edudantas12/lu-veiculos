@@ -31,7 +31,7 @@ export default function VehicleCard({ carro, sizes, prioridade = false, headingL
   ];
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-xl">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-xl has-[h3_a:focus-visible]:outline has-[h3_a:focus-visible]:outline-3 has-[h3_a:focus-visible]:outline-gold-400 has-[h4_a:focus-visible]:outline has-[h4_a:focus-visible]:outline-3 has-[h4_a:focus-visible]:outline-gold-400">
       <div className="relative aspect-square overflow-hidden bg-carbon-950">
         <picture>
           <source type="image/avif" srcSet={carro.foto.srcsetAvif} sizes={sizes} />
@@ -62,12 +62,15 @@ export default function VehicleCard({ carro, sizes, prioridade = false, headingL
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <Titulo className="font-display text-2xl font-bold uppercase italic leading-tight text-carbon-950">
-          {carro.nome}
-          {carro.versao && (
-            <span className="block font-sans text-sm font-medium normal-case not-italic text-carbon-600">
-              {carro.versao}
-            </span>
-          )}
+          {/* O link do título cobre o card inteiro (toque em qualquer lugar abre a página do veículo) */}
+          <a href={carro.url} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
+            {carro.nome}
+            {carro.versao && (
+              <span className="block font-sans text-sm font-medium normal-case not-italic text-carbon-600">
+                {carro.versao}
+              </span>
+            )}
+          </a>
         </Titulo>
 
         <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
@@ -108,12 +111,18 @@ export default function VehicleCard({ carro, sizes, prioridade = false, headingL
               {carro.precoTexto}
             </span>
           </p>
+          <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-gold-600" aria-hidden="true">
+            Ver fotos e detalhes →
+          </span>
           <a
             href={carro.whatsappUrl}
             target="_blank"
             rel="noopener"
-            data-lead="veiculo"
-            className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-5 font-semibold text-whatsapp-ink transition hover:bg-whatsapp-hover active:scale-[0.98]"
+            data-lead="veiculo-card"
+            data-lead-veiculo={`${carro.titulo} ${carro.anos}`}
+            data-lead-veiculo-id={carro.dbId}
+            data-lead-ref={carro.id}
+            className="relative z-10 mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-5 font-semibold text-whatsapp-ink transition hover:bg-whatsapp-hover active:scale-[0.98]"
           >
             <IconeWhatsApp />
             Tenho interesse

@@ -15,7 +15,7 @@ import { prepararVeiculos, veiculosAtivos } from '../lib/veiculos-view';
 import { schemaAutoDealer, schemaEstoque, schemaFaq } from '../lib/schema';
 import { faq } from '../data/faq';
 
-const ativos = veiculosAtivos();
+const ativos = await veiculosAtivos();
 const carros = await prepararVeiculos(ativos);
 // Seção "Destaques da semana" desativada a pedido da loja.
 // Para reativar: descomente as linhas abaixo e a linha <Destaques ... /> mais embaixo.

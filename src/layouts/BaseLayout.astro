@@ -12,13 +12,10 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import FloatingWhatsApp from '../components/layout/FloatingWhatsApp.astro';
 
-interface Props {
-  title: string;
-  description: string;
-  jsonLd?: object[];
-}
+import type { ComponentProps } from 'astro/types';
+type Props = ComponentProps<typeof SEO>;
 
-const { title, description, jsonLd } = Astro.props;
+const seo = Astro.props;
 ---
 
 <!doctype html>
@@ -30,7 +27,7 @@ const { title, description, jsonLd } = Astro.props;
     <link rel="preload" href={fonteTexto} as="font" type="font/woff2" crossorigin />
     <!-- Marca que o JS está ativo: só então as animações de entrada escondem os elementos -->
     <script is:inline>document.documentElement.classList.add('js');</script>
-    <SEO title={title} description={description} jsonLd={jsonLd} />
+    <SEO {...seo} />
   </head>
   <body>
     <a
@@ -48,6 +45,12 @@ const { title, description, jsonLd } = Astro.props;
 
     <Footer />
     <FloatingWhatsApp />
+
+    <script>
+      // Registra leads ao tocar em "Tenho interesse" (sem atrasar a abertura do WhatsApp)
+      import { ligarLinksDeInteresse } from '../lib/leads';
+      ligarLinksDeInteresse();
+    </script>
 
     <script>
       // Animações sutis de entrada ao rolar a página

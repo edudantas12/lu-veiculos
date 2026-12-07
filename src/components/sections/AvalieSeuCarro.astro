@@ -9,7 +9,7 @@ interface Props {
 }
 const { carros } = Astro.props;
 
-const opcoesTroca = carros.map((c) => `${c.titulo} ${c.anos}`);
+const opcoesTroca = carros.map((c) => ({ rotulo: `${c.titulo} ${c.anos}`, dbId: c.dbId }));
 const anoAtual = new Date().getFullYear();
 
 const beneficios = [

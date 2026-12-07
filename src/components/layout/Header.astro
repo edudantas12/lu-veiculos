@@ -4,12 +4,15 @@ import Icon from '../ui/Icon.astro';
 import WhatsAppButton from '../ui/WhatsAppButton.astro';
 import { mensagens, buildWhatsAppUrl } from '../../lib/whatsapp';
 
+// Na página inicial os links rolam até a seção; nas outras páginas (ex.: página do veículo) voltam para o início
+const naInicial = Astro.url.pathname === '/';
+const p = naInicial ? '' : '/';
 const links = [
-  { href: '#estoque', label: 'Estoque' },
-  { href: '#como-funciona', label: 'Como funciona' },
-  { href: '#avaliar', label: 'Avaliar meu veículo' },
-  { href: '#financiamento', label: 'Financiamento' },
-  { href: '#contato', label: 'Contato' },
+  { href: `${p}#estoque`, label: 'Estoque' },
+  { href: `${p}#como-funciona`, label: 'Como funciona' },
+  { href: `${p}#avaliar`, label: 'Avaliar meu veículo' },
+  { href: `${p}#financiamento`, label: 'Financiamento' },
+  { href: `${p}#contato`, label: 'Contato' },
 ];
 ---
 
@@ -18,7 +21,7 @@ const links = [
   class="fixed inset-x-0 top-0 z-40 border-b border-white/5 bg-carbon-950/95"
 >
   <div class="container-page flex h-16 items-center justify-between gap-4">
-    <a href="#conteudo" class="shrink-0" aria-label="Lu Veículos — voltar ao início">
+    <a href={naInicial ? '#conteudo' : '/'} class="shrink-0" aria-label="Lu Veículos — voltar ao início">
       <Logo class="w-[104px]" textClass="text-[17px]" />
     </a>
 

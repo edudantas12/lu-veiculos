@@ -1,0 +1,25 @@
+---
+/** Painel administrativo. Página "casca": o conteúdo é o app React, que só roda no navegador. */
+import '@fontsource/barlow-condensed/latin-700-italic.css';
+import '@fontsource/barlow-condensed/latin-800-italic.css';
+import '@fontsource-variable/inter/wght.css';
+import '../../styles/global.css';
+import App from '../../admin/App';
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Painel | Lu Veículos</title>
+  </head>
+  <body class="bg-[#efefec]">
+    <App client:only="react" />
+    <noscript>O painel precisa do JavaScript ativado.</noscript>
+  </body>
+</html>
