@@ -166,9 +166,11 @@ export default function FormVeiculo({ id, avisar }: Props) {
         if (f.arquivo) {
           enviadas++;
           setSalvando(`Enviando foto ${enviadas} de ${novas.length}…`);
-          const caminho = `${veiculoId}/${crypto.randomUUID()}.jpg`;
-          const up = await sb.storage.from('veiculos').upload(caminho, f.arquivo, { contentType: 'image/jpeg', cacheControl: '31536000' });
-          if (up.error) throw up.error;
+          const tipo = f.tipo ?? 'image/jpeg';
+          const ext = tipo === 'image/png' ? 'png' : tipo === 'image/webp' ? 'webp' : 'jpg';
+          const caminho = `${veiculoId}/${crypto.randomUUID()}.${ext}`;
+          const up = await sb.storage.from('veiculos').upload(caminho, f.arquivo, { contentType: tipo, cacheControl: '31536000' });
+          if (up.error) throw new Error(`não foi possível enviar a foto ${enviadas}: ${up.error.message}`);
           const { error } = await sb.from('veiculo_fotos').insert({ veiculo_id: veiculoId!, caminho, ordem, largura: f.largura, altura: f.altura });
           if (error) throw error;
         } else {

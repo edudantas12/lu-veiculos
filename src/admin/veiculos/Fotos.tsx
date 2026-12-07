@@ -82,7 +82,7 @@ export default function Fotos({ fotos, onChange }: Props) {
           <input
             ref={entrada}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/*"
+            accept="image/*"
             multiple
             className="sr-only"
             disabled={Boolean(preparando)}
