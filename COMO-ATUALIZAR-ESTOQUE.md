@@ -1,86 +1,43 @@
 # Como atualizar o estoque da Lu Veículos
 
-Você só precisa mexer em **dois lugares**:
+Desde dezembro de 2026, o estoque é gerenciado pelo **painel**. Não é preciso mexer no código.
 
-1. **Fotos** → pasta `src/assets/veiculos/`
-2. **Dados dos carros** → arquivo `src/data/veiculos.ts`
+**Endereço:** https://lu-veiculos.vercel.app/admin/ (funciona no celular)
+**Login:** e-mail e senha cadastrados no Supabase. Esqueceu a senha? Use o link "Esqueci minha senha" na tela de login.
 
-Depois de salvar (pelo GitHub ou pelo computador), o site se atualiza sozinho na Vercel em cerca de 1 minuto.
+Depois de salvar qualquer alteração, o site se atualiza sozinho em **cerca de 2 minutos**.
 
 ---
 
-## 1. Adicionar um carro
+## Estoque
 
-### a) Envie a foto
+- **Cadastrar:** Estoque → **+ Cadastrar** → preencha os dados → **Adicionar fotos** → **Salvar**.
+- **Fotos:** pode tirar na hora ou escolher da galeria (até 20 por veículo). O painel reduz as fotos antes de enviar.
+  - ▲ ▼ mudam a ordem · ★ escolhe a capa · ✕ remove.
+  - As mudanças nas fotos só valem depois de tocar em **Salvar**.
+- **Vendido:** abra o veículo → Situação **Vendido** → **Salvar**. Ele some do site, mas continua no painel.
+- **Reservado:** aparece no site com o selo "Reservado".
+- **Excluir:** só quando o cadastro foi feito por engano. Para veículo vendido, prefira marcar como **Vendido**.
+- **Preço:** pode ser preenchido para controle interno, mas o site **não mostra preços**. Para passar a mostrar, troque `mostrarPrecos: false` para `true` em `src/data/empresa.ts`.
 
-- Use fotos **horizontais** (deitadas), de preferência com 1600 px de largura ou mais.
-- Formatos aceitos: `.jpg`, `.jpeg`, `.png`, `.webp`.
-- Dê um nome **sem espaços e sem acento**, por exemplo: `onix-2020-prata.jpg`.
-- Não precisa diminuir nem converter: o site gera versões leves (WebP/AVIF) sozinho.
+## Contatos
 
-**Pelo GitHub (navegador ou celular):** abra a pasta `src/assets/veiculos/` → **Add file** → **Upload files** → arraste a foto → **Commit changes**.
+Ficam registrados os toques em **"Tenho interesse"** e os envios do **formulário de avaliação** (vender ou trocar).
 
-### b) Cadastre o carro
+- Situações: **Novo**, **Em negociação**, **Vendido** e **Perdido**, mais um campo de observação.
+- O **Resumo** mostra os contatos da semana e do mês e os veículos mais procurados.
 
-Abra `src/data/veiculos.ts`, copie um bloco inteiro `{ ... },` e cole no fim da lista (antes do `];`). Depois troque os valores:
+## Dar ou tirar acesso ao painel
 
-```ts
-  {
-    id: 'onix-2020-prata',            // único, sem espaço e sem acento
-    marca: 'Chevrolet',
-    modelo: 'Onix',
-    versao: '1.0 LT Turbo',           // opcional
-    anoFabricacao: 2019,
-    anoModelo: 2020,
-    km: 45000,                        // opcional; só números, sem ponto
-    cambio: 'Manual',                 // 'Manual' | 'Automático' | 'Automatizado' | 'CVT' | 'Semiautomático'
-    combustivel: 'Flex',              // 'Flex' | 'Gasolina' | 'Etanol' | 'Diesel' | 'Híbrido' | 'Elétrico'
-    categoria: 'Hatch',               // 'Hatch' | 'Sedã' | 'SUV' | 'Picape' | 'Perua' | 'Utilitário' | 'Moto'
-    cor: 'Prata',                     // opcional
-    preco: 72900,                     // só números. Use null para mostrar "Consulte"
-    fotos: ['onix-2020-prata.jpg'],   // nome EXATO do arquivo da foto
-    destaque: true,                   // opcional: só vale se a seção "Destaques da semana" for reativada
-    observacao: 'Único dono',         // opcional: vira um selo no card
-  },
-```
+1. Supabase → **Authentication → Users → Add user**: informe o e-mail e a senha e marque "Auto confirm user".
+2. No computador, dentro da pasta `lu-veiculos`:
+   - liberar: `npm run equipe:adicionar -- email@exemplo.com "Nome"`
+   - remover: `npm run equipe:remover -- email@exemplo.com`
 
-**Atenção:**
+   Esses comandos usam as chaves do arquivo `.env.migracao`, que fica só no computador e nunca vai para o GitHub.
 
-- Textos ficam entre aspas simples: `'Chevrolet'`.
-- Números ficam **sem** aspas e **sem** ponto: `45000`, não `'45.000'`.
-- Cada bloco termina com `},` (com vírgula).
+## Para quem for mexer no código
 
-## 2. Carro em promoção
-
-Mantenha `preco` com o valor antigo e adicione `precoPromocional`:
-
-```ts
-    preco: 112900,
-    precoPromocional: 108900,   // o card mostra "de R$ 112.900 por R$ 108.900" e o selo "Oferta"
-```
-
-## 3. Carro reservado ou vendido
-
-```ts
-    status: 'reservado',   // continua no site, com o selo "Reservado"
-    status: 'vendido',     // some do site (ou apague o bloco inteiro)
-```
-
-## 4. Se algo der errado
-
-O site **não é publicado com erro**: se faltar uma foto ou um campo estiver errado, a Vercel mantém a versão anterior no ar e mostra a mensagem do problema na aba **Deployments**. Os erros mais comuns:
-
-| Mensagem | O que fazer |
-| --- | --- |
-| `A foto "x.jpg" do veículo "y" não foi encontrada` | O nome em `fotos: [...]` está diferente do arquivo. Confira maiúsculas, acentos e extensão. |
-| `O id "x" está repetido` | Dois carros com o mesmo `id`. Troque um deles. |
-| `Type '"Automatica"' is not assignable...` | Valor escrito diferente do permitido (veja as opções nos comentários acima). |
-
-## Outros textos do site
-
-| O que mudar | Arquivo |
-| --- | --- |
-| Telefone, endereço, horário, redes sociais, CNPJ | `src/data/empresa.ts` |
-| Perguntas frequentes | `src/data/faq.ts` |
-| Depoimentos de clientes (só reais!) | `src/data/depoimentos.ts` |
-| Diferenciais do topo | `src/data/diferenciais.ts` |
+- **Banco:** Supabase, com as estruturas e regras de segurança em `supabase/migrations/`. Para testar as regras: `npm run db:testar-seguranca`.
+- **Site:** é gerado na publicação, lendo o banco (`src/lib/estoque-fonte.ts`). Sem as variáveis `PUBLIC_SUPABASE_*`, ele usa o arquivo antigo `src/data/veiculos.ts`, que está desatualizado e serve só de reserva.
+- **Variáveis na Vercel:** `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `VERCEL_DEPLOY_HOOK_URL` (secreta) e `CRON_SECRET` (secreta).
