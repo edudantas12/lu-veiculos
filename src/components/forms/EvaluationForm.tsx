@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { buildWhatsAppUrl, mensagens } from '../../lib/whatsapp';
 import { formatMilhar } from '../../lib/format';
+import { registrarLead } from '../../lib/leads';
+import { limparTelefone, mascaraTelefone, telefoneValido } from '../../lib/esquemas/lead';
 import { IconeWhatsApp } from '../veiculos/VehicleCard';
 
 interface Props {
-  /** Carros do estoque para o campo "carro de interesse" (troca) */
-  carrosEstoque: string[];
+  /** Veículos do estoque para o campo "veículo de interesse" (troca) */
+  carrosEstoque: { rotulo: string; dbId?: string }[];
   /** Ano atual (calculado no build) */
   anoAtual: number;
 }
@@ -40,6 +42,7 @@ export default function EvaluationForm({ carrosEstoque, anoAtual }: Props) {
 
   const [interesse, setInteresse] = useState<Interesse>('vender');
   const [km, setKm] = useState('');
+  const [telefone, setTelefone] = useState('');
   const [linkEnviado, setLinkEnviado] = useState<string | null>(null);
   const confirmacaoRef = useRef<HTMLDivElement>(null);
 
@@ -66,6 +69,24 @@ export default function EvaluationForm({ carrosEstoque, anoAtual }: Props) {
     }
     const dados = new FormData(form);
     const texto = (k: string) => String(dados.get(k) ?? '').trim();
+
+    // Registra o lead no painel (não espera resposta e nunca impede o WhatsApp de abrir)
+    const desejado = carrosEstoque.find((c) => c.rotulo === texto('carroDesejado'));
+    registrarLead({
+      tipo: interesse === 'vender' ? 'avaliacao_venda' : 'avaliacao_troca',
+      veiculo_id: interesse === 'trocar' ? (desejado?.dbId ?? null) : null,
+      veiculo_descricao: interesse === 'trocar' ? texto('carroDesejado') || undefined : undefined,
+      nome: texto('nome') || undefined,
+      telefone: limparTelefone(telefone),
+      dados: {
+        marca: texto('marca'),
+        modelo: texto('modelo'),
+        ano: texto('ano'),
+        km: texto('km'),
+        conservacao: texto('conservacao'),
+        ...(texto('observacoes') ? { observacoes: texto('observacoes').slice(0, 1000) } : {}),
+      },
+    });
 
     const url = buildWhatsAppUrl(
       mensagens.avaliacao({
@@ -114,15 +135,33 @@ export default function EvaluationForm({ carrosEstoque, anoAtual }: Props) {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <Campo id={id('nome')} label="Seu nome" className="sm:col-span-2">
-          <input id={id('nome')} name="nome" type="text" autoComplete="name" required className={campoClasse} placeholder="Como podemos te chamar?" />
+          <input id={id('nome')} name="nome" type="text" autoComplete="name" required maxLength={100} className={campoClasse} placeholder="Como podemos te chamar?" />
+        </Campo>
+
+        <Campo id={id('telefone')} label="Seu WhatsApp ou telefone" opcional className="sm:col-span-2">
+          <input
+            id={id('telefone')}
+            name="telefone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel-national"
+            value={telefone}
+            onChange={(e) => {
+              const v = mascaraTelefone(e.target.value);
+              setTelefone(v);
+              e.target.setCustomValidity(telefoneValido(v) ? '' : 'Digite o número com DDD, ex.: (16) 99999-9999');
+            }}
+            className={campoClasse}
+            placeholder="(16) 99999-9999"
+          />
         </Campo>
 
         <Campo id={id('marca')} label="Marca do seu veículo">
-          <input id={id('marca')} name="marca" type="text" required className={campoClasse} placeholder="Ex.: Chevrolet" />
+          <input id={id('marca')} name="marca" type="text" required maxLength={40} className={campoClasse} placeholder="Ex.: Chevrolet" />
         </Campo>
 
         <Campo id={id('modelo')} label="Modelo e versão">
-          <input id={id('modelo')} name="modelo" type="text" required className={campoClasse} placeholder="Ex.: Onix 1.0 LT" />
+          <input id={id('modelo')} name="modelo" type="text" required maxLength={60} className={campoClasse} placeholder="Ex.: Onix 1.0 LT" />
         </Campo>
 
         <Campo id={id('ano')} label="Ano (modelo)">
@@ -171,8 +210,8 @@ export default function EvaluationForm({ carrosEstoque, anoAtual }: Props) {
             <select id={id('carroDesejado')} name="carroDesejado" defaultValue="" className={campoClasse}>
               <option value="">Ainda não escolhi</option>
               {carrosEstoque.map((c) => (
-                <option key={c} value={c}>
-                  {c}
+                <option key={c.rotulo} value={c.rotulo}>
+                  {c.rotulo}
                 </option>
               ))}
             </select>
@@ -183,6 +222,7 @@ export default function EvaluationForm({ carrosEstoque, anoAtual }: Props) {
           <textarea
             id={id('observacoes')}
             name="observacoes"
+            maxLength={1000}
             rows={3}
             className={`${campoClasse} py-3`}
             placeholder="Ex.: único dono, revisões em dia, pneus novos, financiamento em aberto..."
@@ -198,7 +238,7 @@ export default function EvaluationForm({ carrosEstoque, anoAtual }: Props) {
         Enviar para avaliação no WhatsApp
       </button>
       <p className="mt-3 text-center text-xs text-carbon-600">
-        Seus dados vão direto para a nossa conversa no WhatsApp. Não guardamos nada no site.
+        Usamos seus dados só para responder ao seu pedido de avaliação.
       </p>
 
       {linkEnviado && (
