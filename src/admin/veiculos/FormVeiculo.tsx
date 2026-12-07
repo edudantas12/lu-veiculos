@@ -202,9 +202,11 @@ export default function FormVeiculo({ id, avisar }: Props) {
     setSalvando('Excluindo…');
     try {
       const sb = supabase();
-      const caminhos = fotosOriginais.map((f) => f.existente!.caminho);
       const { error } = await sb.from('veiculos').delete().eq('id', id);
       if (error) throw error;
+      // Apaga a pasta inteira do veículo no armazenamento (inclusive arquivos de envios interrompidos)
+      const { data: arquivos } = await sb.storage.from('veiculos').list(id, { limit: 1000 });
+      const caminhos = [...new Set([...fotosOriginais.map((f) => f.existente!.caminho), ...(arquivos ?? []).map((a) => `${id}/${a.name}`)])];
       if (caminhos.length) await sb.storage.from('veiculos').remove(caminhos);
       await publicarSite();
       avisar({ tipo: 'ok', texto: 'Veículo excluído. O site será atualizado em cerca de 2 minutos.' });
