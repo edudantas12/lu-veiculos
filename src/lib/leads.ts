@@ -25,7 +25,6 @@ export function registrarLead(lead: LeadNovo): void {
       keepalive: true,
       headers: {
         apikey: CHAVE_PUBLICA,
-        Authorization: `Bearer ${CHAVE_PUBLICA}`,
         'Content-Type': 'application/json',
         // O visitante não pode ler leads, então pedimos para o banco não devolver a linha
         Prefer: 'return=minimal',

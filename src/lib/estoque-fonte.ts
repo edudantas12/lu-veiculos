@@ -65,7 +65,7 @@ async function lerDoBanco(): Promise<Veiculo[]> {
     'preco,preco_promocional,descricao,opcionais,observacao,destaque,aceita_troca,status,vendido_em,criado_em,atualizado_em,' +
     'veiculo_fotos(caminho,ordem,largura,altura)';
   const url = `${URL_SUPABASE}/rest/v1/veiculos?select=${encodeURIComponent(campos)}&status=in.(disponivel,reservado)`;
-  const resp = await fetch(url, { headers: { apikey: CHAVE_PUBLICA!, Authorization: `Bearer ${CHAVE_PUBLICA}` } });
+  const resp = await fetch(url, { headers: { apikey: CHAVE_PUBLICA! } });
   if (!resp.ok) {
     throw new Error(`[estoque] Não consegui ler o estoque do Supabase (${resp.status}): ${await resp.text()}`);
   }

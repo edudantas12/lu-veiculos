@@ -28,3 +28,4 @@ pnpm-debug.log*
 .idea/
 
 .vercel
+COLAR-NO-SUPABASE.sql

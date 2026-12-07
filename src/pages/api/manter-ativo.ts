@@ -17,7 +17,7 @@ export const GET: APIRoute = async ({ request }) => {
   const chave = env('PUBLIC_SUPABASE_ANON_KEY');
   if (!url || !chave) return new Response('Supabase não configurado', { status: 503 });
   const r = await fetch(`${url}/rest/v1/veiculos?select=id&limit=1`, {
-    headers: { apikey: chave, Authorization: `Bearer ${chave}` },
+    headers: { apikey: chave },
   });
   return new Response(r.ok ? 'ok' : `falhou (${r.status})`, { status: r.ok ? 200 : 502, headers: { 'Cache-Control': 'no-store' } });
 };
