@@ -142,7 +142,15 @@ details[open] .faq-icon {
   transform: rotate(45deg);
 }
 
-/* Cores próprias: o navegador não deve aplicar o modo escuro automático */
+/* O navegador da Samsung (e o Chrome com "modo escuro forçado") só deixa de escurecer
+   o site sozinho quando o site declara que já trata o modo escuro. Por isso declaramos
+   "light dark" e uma regra para o modo escuro que mantém exatamente as mesmas cores. */
 :root {
-  color-scheme: only light;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-carbon-900);
+  }
 }
