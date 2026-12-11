@@ -23,6 +23,8 @@ const seo = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Impede o "modo escuro forçado" (navegador Samsung, Chrome) de inverter as cores do site -->
+    <meta name="color-scheme" content="only light" />
     <link rel="preload" href={fonteTitulo} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={fonteTexto} as="font" type="font/woff2" crossorigin />
     <!-- Marca que o JS está ativo: só então as animações de entrada escondem os elementos -->
